@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <h1>🍽️ Restaurant Management System</h1>
+            <p class="subtitle">Complete restaurant management solution</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" required placeholder="Enter email" value="admin@restaurant.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" required placeholder="Enter password" value="admin123">
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <div class="login-info">
+                <h4>Demo Accounts:</h4>
+                <p><strong>Admin:</strong> admin@restaurant.com / admin123</p>
+                <p><strong>Manager:</strong> manager@restaurant.com / manager123</p>
+                <p><strong>Staff:</strong> staff@restaurant.com / staff123</p>
+                <p><small>Data is stored locally in your browser using IndexedDB.</small></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🍽️ Restaurant Manager</h1>
+                <span id="user-info" class="user-info"></span>
+                <span id="session-timer" class="session-timer"></span>
+            </div>
+            <div class="header-right">
+                <button id="theme-toggle" class="btn btn-secondary">🌙</button>
+                <button id="settings-btn" class="btn btn-secondary">⚙️ Settings</button>
+                <button id="logout-btn" class="btn btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav" id="app-nav">
+            <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+            <button class="nav-btn" data-page="inventory">📦 Inventory</button>
+            <button class="nav-btn" data-page="menu">🍽️ Menu</button>
+            <button class="nav-btn" data-page="customers">👥 Customers</button>
+            <button class="nav-btn" data-page="orders">🧾 Orders</button>
+            <button class="nav-btn" data-page="staff">👨‍💼 Staff</button>
+            <button class="nav-btn" data-page="reports">📈 Reports</button>
+            <button class="nav-btn" data-page="users">👤 Users</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <div class="alert-banner" id="alert-banner" style="display: none;"></div>
+                </div>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <h3>Today's Sales</h3>
+                        <span id="today-sales" class="kpi-value">$0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Active Orders</h3>
+                        <span id="active-orders" class="kpi-value">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Inventory Value</h3>
+                        <span id="inventory-value" class="kpi-value">$0</span>
+                    </div>
+                    <div class="kpi-card warning">
+                        <h3>Low Stock Items</h3>
+                        <span id="low-stock" class="kpi-value">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Staff on Duty</h3>
+                        <span id="staff-on-duty" class="kpi-value">0</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="dashboard-section">
+                        <h3>Recent Orders</h3>
+                        <div id="recent-orders" class="recent-orders"></div>
+                    </div>
+                    <div class="dashboard-section">
+                        <h3>Inventory Alerts</h3>
+                        <div id="inventory-alerts" class="alerts-list"></div>
+                    </div>
+                    <div class="dashboard-section">
+                        <h3>Top Menu Items</h3>
+                        <div id="top-menu-items" class="top-items"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Page -->
+            <div id="inventory-page" class="page">
+                <div class="page-header">
+                    <h2>Inventory Management</h2>
+                    <div class="page-actions">
+                        <button id="add-inventory-btn" class="btn btn-primary">+ Add Item</button>
+                        <button id="inventory-alerts-btn" class="btn btn-warning">⚠️ Alerts</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="filters">
+                        <input type="text" id="inventory-search" placeholder="Search inventory..." class="search-input">
+                        <select id="inventory-category-filter" class="filter-select">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="inventory-location-filter" class="filter-select">
+                            <option value="">All Locations</option>
+                        </select>
+                        <select id="inventory-status-filter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="OK">OK</option>
+                            <option value="LOW_STOCK">Low Stock</option>
+                            <option value="OUT_OF_STOCK">Out of Stock</option>
+                            <option value="NEAR_EXPIRY">Near Expiry</option>
+                            <option value="EXPIRED">Expired</option>
+                        </select>
+                    </div>
+                    <div id="inventory-table-container" class="table-container">
+                        <table id="inventory-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Page -->
+            <div id="menu-page" class="page">
+                <div class="page-header">
+                    <h2>Menu Management</h2>
+                    <div class="page-actions">
+                        <button id="add-menu-item-btn" class="btn btn-primary">+ Add Menu Item</button>
+                        <button id="menu-categories-btn" class="btn btn-secondary">Categories</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="filters">
+                        <input type="text" id="menu-search" placeholder="Search menu..." class="search-input">
+                        <select id="menu-category-filter" class="filter-select">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="menu-status-filter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div id="menu-grid" class="menu-grid"></div>
+                </div>
+            </div>
+
+            <!-- Customers Page -->
+            <div id="customers-page" class="page">
+                <div class="page-header">
+                    <h2>Customer Management</h2>
+                    <div class="page-actions">
+                        <button id="add-customer-btn" class="btn btn-primary">+ Add Customer</button>
+                        <button id="loyalty-program-btn" class="btn btn-secondary">Loyalty Program</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="filters">
+                        <input type="text" id="customer-search" placeholder="Search customers..." class="search-input">
+                        <select id="customer-tier-filter" class="filter-select">
+                            <option value="">All Tiers</option>
+                            <option value="Bronze">Bronze</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    <div id="customers-table-container" class="table-container">
+                        <table id="customers-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Loyalty Points</th>
+                                    <th>Total Spent</th>
+                                    <th>Last Visit</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Page -->
+            <div id="orders-page" class="page">
+                <div class="page-header">
+                    <h2>Order Management</h2>
+                    <div class="page-actions">
+                        <button id="new-order-btn" class="btn btn-primary">+ New Order</button>
+                        <button id="active-orders-btn" class="btn btn-warning">Active Orders</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="filters">
+                        <input type="text" id="order-search" placeholder="Search orders..." class="search-input">
+                        <select id="order-status-filter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="ready">Ready</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <select id="order-type-filter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="dine_in">Dine In</option>
+                            <option value="takeaway">Takeaway</option>
+                            <option value="delivery">Delivery</option>
+                        </select>
+                        <input type="date" id="order-date-filter" class="date-input">
+                    </div>
+                    <div id="orders-table-container" class="table-container">
+                        <table id="orders-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Type</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Page -->
+            <div id="staff-page" class="page">
+                <div class="page-header">
+                    <h2>Staff Management</h2>
+                    <div class="page-actions">
+                        <button id="add-employee-btn" class="btn btn-primary">+ Add Employee</button>
+                        <button id="payroll-btn" class="btn btn-secondary">Payroll</button>
+                        <button id="schedule-btn" class="btn btn-secondary">Schedule</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="staff-stats">
+                        <div class="stat-card">
+                            <h4>Total Employees</h4>
+                            <span id="total-employees">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Currently Working</h4>
+                            <span id="currently-working">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <h4>This Month Hours</h4>
+                            <span id="month-hours">0</span>
+                        </div>
+                    </div>
+                    <div id="staff-table-container" class="table-container">
+                        <table id="staff-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Hours This Month</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports-page" class="page">
+                <div class="page-header">
+                    <h2>Reports & Analytics</h2>
+                    <div class="page-actions">
+                        <button id="generate-report-btn" class="btn btn-primary">Generate Report</button>
+                        <button id="export-data-btn" class="btn btn-secondary">Export Data</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div class="report-controls">
+                        <select id="report-type-select" class="filter-select">
+                            <option value="sales">Sales Report</option>
+                            <option value="inventory">Inventory Report</option>
+                            <option value="customer">Customer Report</option>
+                            <option value="staff">Staff Report</option>
+                            <option value="menu">Menu Performance</option>
+                            <option value="financial">Financial Report</option>
+                        </select>
+                        <input type="date" id="report-start-date" class="date-input">
+                        <input type="date" id="report-end-date" class="date-input">
+                        <button id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+                        <button id="print-report-btn" class="btn btn-secondary">Print</button>
+                    </div>
+                    <div id="report-content" class="report-content">
+                        <p>Select a report type and date range to generate reports.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page (Admin only) -->
+            <div id="users-page" class="page">
+                <div class="page-header">
+                    <h2>User Management</h2>
+                    <div class="page-actions">
+                        <button id="add-user-btn" class="btn btn-primary">+ Add User</button>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <div id="users-table-container" class="table-container">
+                        <table id="users-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay" style="display: none;">
+        <div id="modal-container" class="modal-container">
+            <!-- Modal content will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="modules/db.js"></script>
+    <script src="modules/auth.js"></script>
+    <script src="modules/inventory.js"></script>
+    <script src="modules/menu.js"></script>
+    <script src="modules/customers.js"></script>
+    <script src="modules/orders.js"></script>
+    <script src="modules/staff.js"></script>
+    <script src="modules/reports.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
